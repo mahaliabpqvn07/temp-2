@@ -196,7 +196,7 @@ if [[ $totalThreads -lt 1 ]]; then
 else
   restarted_threads=()
   numberRestarted=0
-  minHours=48
+  minHours=35
   runningTimeHours=$(sudo tmux list-sessions -F "#{session_name} #{session_created}" | awk '$1 == "Utopia" {print $2}' | xargs -I {} bash -c 'elapsed=$(( $(date +%s) - {} )); echo $((elapsed/3600))')
   runningTimeDays=$(($runningTimeHours/24))
   runningTimeFormatted=$runningTimeDays
