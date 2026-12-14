@@ -1,16 +1,7 @@
 #!/bin/bash
 nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
-
-imageName=""
-
-for img in "debian:bookworm-slim" "tuanna9414/uam:latest" "tuanna9414/uam_u:latest"; do
-    if docker ps --format '{{.Image}}' | grep -Fxq "$img"; then
-        imageName="$img"
-        break
-    fi
-done
-
+imageName="debian:bookworm-slim"
 baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/uam-swarm"
 sudo chmod 666 /var/run/docker.sock
 
