@@ -1,40 +1,26 @@
 #!/bin/bash
-# Function to download a file with retries
-download_file() {
-    local file_name=$1
-    local url=$2
-    local output=$file_name
-    local wait_seconds=3
-    local retry_count=0
-    local max_retries=20
+crontab -l | grep -v 'ex_track_uam_tmux.sh' | crontab -
+crontab -l | grep -v 'ex_track_uam_swarm.sh' | crontab -
+sudo rm -f ~/ex_track_uam_swarm.sh && wget -O ~/ex_track_uam_swarm.sh "https://raw.githubusercontent.com/mahaliabpqvn07/temp-2/main/ex_track_uam_swarm.sh?_= $(date +%s)" && sudo chmod +x ~/ex_track_uam_swarm.sh && (crontab -l 2>/dev/null | grep -v 'ex_track_uam_swarm.sh'; echo "*/15 * * * * $(pwd)/ex_track_uam_swarm.sh") | crontab - && crontab -l
+sudo rm pre-install-uam.sh
+wget -O ~/pre-install-uam.sh "https://raw.githubusercontent.com/mahaliabpqvn07/temp-2/main/pre-install-uam.sh?_= $(date +%s)" && sudo chmod +x pre-install-uam.sh && ./pre-install-uam.sh
 
-    while [ $retry_count -lt $max_retries ]; do
-        wget --no-check-certificate -q "$url" -O "$output"
+sudo tmux has-session -t Utopia 2>/dev/null && sudo tmux kill-session -t Utopia
+docker rm -f $(docker ps -aq --filter ancestor=debian:bookworm-slim)
+file_name=1-docker-compose.yml && sudo rm -rf entrypoint.sh && sudo rm -rf $file_name
+wget -O ~/$file_name "https://raw.githubusercontent.com/mahaliabpqvn07/uam-docker/main/uam-swarm/$file_name?_= $(date +%s)"
+wget -O ~/entrypoint.sh "https://raw.githubusercontent.com/mahaliabpqvn07/uam-docker/main/uam-swarm/entrypoint.sh?_= $(date +%s)"
+PBKEY=53F57E23ACBBA1F843F481C545549ECB9371CC05FD62AA74FAC6CD8D70AA0E4C docker-compose -f $file_name up -d --no-recreate
 
-        if [ $? -eq 0 ]; then
-            echo "Download successful: $file_name saved as $output."
-            return 0
-        else
-            retry_count=$((retry_count + 1))
-            echo "Download failed. Retrying in $wait_seconds seconds..."
-            echo "Retrying to download $file_name from $url (Attempt $retry_count/$max_retries)..."
-            sleep $wait_seconds
-        fi
-    done
+docker run -it -d --name traffmonetizer --restart always --memory=100mb traffmonetizer/cli_v2 start accept --token Qz4499Cl83L8LEFYhwlfVdiV4XTlPULkmWG/XX+Tx38=
+docker run --name repocket -e RP_EMAIL=kojinyoji@gmail.com -e RP_API_KEY=c5224291-4fdd-4c86-8ee5-3b4ff35d78c1 -d --restart=always --memory=100mb repocket/repocket:latest
+docker run -d --name idlepay --restart always --memory=100mb --hostname $(cat /dev/urandom | LC_ALL=C tr -dc 'a-f0-9' | dd bs=1 count=32 2>/dev/null && echo) -e IDLEPAY_KEY=ipk_4ffff0b5f9b7b62fc11bb770e3cd520a51c226d6ba89433b18f63c4068e38021 -v idlepay:/etc/idlepay ghcr.io/idlepay/idlepay
+docker run -d --name netyield --restart=always --memory=70mb -e NETYIELD_API_KEY=ny_live_BRALP2BPHcg37tVRgdSFDQ7KyFifQkP61jzd6_yIRYY -v netyield-data:/var/lib/netyield --read-only --tmpfs /tmp:size=16m,mode=1777 --cap-drop ALL --security-opt no-new-privileges:true --log-opt max-size=10m --log-opt max-file=3 netyield/peer-client:latest
+docker run -it -d --name bitping --restart always  --memory=70mb -e BITPING_EMAIL='kojinyoji@gmail.com' -e BITPING_PASSWORD='anhtuan123' --mount type=volume,source="bitpingd-volume",target=/root/.bitpingd bitping/bitpingd:latest
 
-    echo "Failed to download $file_name after $max_retries attempts."
-    return 1
-}
-
-botToken=$(cat bot_token_track_uam.txt 2>/dev/null)
-chatId=$(cat bot_chat_id_track_uam.txt 2>/dev/null)
-apiKey=$(cat api_key_track_uam.txt 2>/dev/null)
-
-nameFile=track_uam_tmux.sh
-download_file $nameFile "https://github.com/mahaliabpqvn07/temp-2/raw/main/$nameFile"
-sudo chmod +x $nameFile
-./$nameFile "$botToken" "$chatId" "$apiKey" > $(pwd)/uam_tmux_log.txt 2>&1
-
-nameFile1=ex_track_uam_tmux.sh
-download_file $nameFile1 "https://github.com/mahaliabpqvn07/temp-2/raw/main/$nameFile1"
-sudo chmod +x $nameFile1
+urnetwork_data_folder="urnetwork-data"
+sudo rm -rf $PWD/$urnetwork_data_folder/data/.urnetwork
+mkdir -p $PWD/$urnetwork_data_folder/data/.urnetwork
+sudo chmod -R 777 $PWD/$urnetwork_data_folder/data/.urnetwork
+echo 'eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJjcmVhdGVfdGltZSI6IjIwMjUtMDctMjdUMDc6MjY6MTcuMDI2ODA2NjkyWiIsIm5ldHdvcmtfaWQiOiIwMTk3MzVhMC00Zjc4LTUyN2MtODE0Yi1iNTc5ZDkyM2M4Y2IiLCJuZXR3b3JrX25hbWUiOiJ5b2ppbmd1eWVuIiwidXNlcl9pZCI6IjAxOTczNWEwLTRmNzgtNTI3Yy04MTRiLWI1NzkwZjU4YjYwZiJ9.7SyStopN8YbI12FQq9et2MfRX-ooTejHYaVNfCpKECfdXaJQBpmnDjrv_oGUAQya2I9qSW3J4QeyaEAE1KZ3joxWIsbvm5zMI4ajyO3DPoTSw0vxUI0j4mKsPJ2IdO-5Nux_XVS9FHpDglcfc0iZOLTIYadCG8F7Mbdl8VR2BHZQ0ceJkqBq0mHduyeSeg5Mp_Apedxi45AVWbXRuSaFginAb7oa2caI0G1xzOzNvoCAnt9Boc4CbQyylkFyrL66032oniKv01bm11312X3BPJCn4Vk6Uw61sg0U8Y1dNc_hdJaj97fwPrarOWPb2j6ZlZCQu64oQIlnyU2jbrxt69loruofFdtcECp2YcMvWUZ5xqEFnkUR2zmEVecbMTDIu3jhFTTof0xyqgdGv1Ek77fK7u2aqxhZSaTTF0G8HSxPW0A-9qxq4Q-gGKfLd33kdSmkpT_LyKgYOdBBxXKiYRChwlarQ1GH39eWuz7p11MpKdOUdJ77vZ95Xss5GONNAYF_mcHHzOD-QovJCF4Fn4qHDX-e3XnJnGZSMfAt_f1fMtxDv2m22Tb_Sk6CU6PZqkltktcHTmLlofpM2k0-ijV0aFuuz97tpTRsp8ctrCos8GaNk-qhra-HX6HRmjpmfscTouZLnlCLegAZuY9Pr0WThLkX7QfnuHey1g4MLyc' > $PWD/$urnetwork_data_folder/data/.urnetwork/jwt
+docker run -d --name urnetwork --restart=always --memory=200mb -v "$PWD/$urnetwork_data_folder/data/.urnetwork:/root/.urnetwork" bringyour/community-provider:latest provide
