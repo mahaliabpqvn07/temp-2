@@ -13,7 +13,6 @@ sudo rm pre-install-uam.sh
 wget -O ~/pre-install-uam.sh "https://raw.githubusercontent.com/mahaliabpqvn07/temp-2/main/pre-install-uam.sh?_= $(date +%s)" && sudo chmod +x pre-install-uam.sh && ./pre-install-uam.sh
 
 sudo tmux has-session -t Utopia 2>/dev/null && sudo tmux kill-session -t Utopia
-docker rm -f $(docker ps -aq --filter ancestor=debian:bookworm-slim)
 file_name=1-docker-compose.yml && sudo rm -rf entrypoint.sh && sudo rm -rf $file_name
 wget -O ~/$file_name "https://raw.githubusercontent.com/mahaliabpqvn07/uam-docker/main/uam-swarm/$file_name?_= $(date +%s)"
 wget -O ~/entrypoint.sh "https://raw.githubusercontent.com/mahaliabpqvn07/uam-docker/main/uam-swarm/entrypoint.sh?_= $(date +%s)"
