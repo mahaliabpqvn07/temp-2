@@ -1,9 +1,17 @@
 #!/bin/bash
 nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
-imageName="debian:bookworm-slim"
 baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/uam-swarm"
 sudo chmod 666 /var/run/docker.sock
+
+imageName=""
+
+for img in "debian:bookworm-slim" "tuanna9414/uam:latest" "tuanna9414/uam_u:latest"; do
+    if docker ps --format '{{.Image}}' | grep -Fxq "$img"; then
+        imageName="$img"
+        break
+    fi
+done
 
 #sudo rm -f ~/exec_track_uam.sh && sudo rm -f ~/ex_track_uam_swarm.sh && wget -O ~/ex_track_uam_swarm.sh https://cdn.jsdelivr.net/gh/mahaliabpqvn07/temp-2@main/ex_track_uam_swarm.sh && sudo chmod +x ~/ex_track_uam_swarm.sh && (crontab -l 2>/dev/null | grep -v 'ex_track_uam_swarm.sh'; echo "*/15 * * * * $(pwd)/ex_track_uam_swarm.sh") | crontab - && crontab -l
 
@@ -494,14 +502,83 @@ run_docker_compose_with_retry() {
     exit 1
 }
 
-install_uam() {
+run_docker_with_retry() {
     local total_threads=$1
     local pbkey=$2
-    local file_name=$total_threads-docker-compose.yml
+    local max_retries=10
+    local retry_delay=5  # seconds
+
+    if [ $total_threads -eq 1 ]; then
+        echo "Run single docker with --net=host option."
+        container_name="uam_1"
+        attempt=0
+        while [ $attempt -lt $max_retries ]; do
+          docker run -d --restart always --name $container_name \
+            -e WALLET=$pbkey \
+            --cap-add=IPC_LOCK --net=host $imageName
+          
+          if [ $? -eq 0 ]; then
+            echo "Container $container_name started successfully!"
+            return 0
+          fi
+    
+          echo "Failed to start $container_name. Retrying in $retry_delay seconds..."
+          attempt=$((attempt+1))
+          echo "Retrying start $container_name with PBKEY=$pbkey (Attempt $attempt/$max_retries)..."
+          sleep $retry_delay
+        done
+        echo "Failed to start $container_name after $max_retries attempts."
+        send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ DOCKER WARNING!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0A✅ UAM Information:%0A----------------------------%0ACurrent Block: $currentblock%0APBKey: $PBKEY%0AImage: $imageName%0ATotal Threads: $totalThreads%0ARestarted Threads: $numberRestarted%0A%0AFailed to start $container_name with PBKEY=$pbkey failed after $max_retries attempts."
+    else
+      echo "Run multiple docker."
+      for i in $(seq 1 $total_threads); do 
+          container_name="uam_$i"
+          if [ ! "$(docker ps -aq -f name="^${container_name}$")" ]; then
+            attempt=0
+            while [ $attempt -lt $max_retries ]; do
+              docker run -d --restart always --name $container_name \
+                -e WALLET=$pbkey \
+                --cap-add=IPC_LOCK $imageName
+              
+              if [ $? -eq 0 ]; then
+                echo "Container $container_name started successfully!"
+                break
+              fi
+        
+              echo "Failed to start $container_name. Retrying in $retry_delay seconds..."
+              attempt=$((attempt+1))
+              echo "Retrying start $container_name with PBKEY=$pbkey (Attempt $attempt/$max_retries)..."
+              sleep $retry_delay
+            done
+            if [ $attempt -eq $max_retries ]; then
+              echo "Failed to start $container_name after $max_retries attempts."
+              send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ DOCKER WARNING!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0A✅ UAM Information:%0A----------------------------%0ACurrent Block: $currentblock%0APBKey: $PBKEY%0AImage: $imageName%0ATotal Threads: $totalThreads%0ARestarted Threads: $numberRestarted%0A%0AFailed to start $container_name with PBKEY=$pbkey failed after $max_retries attempts."
+            fi
+          else
+            echo "Container $container_name already exists, skipping..."
+          fi
+      done
+    fi
+}
+
+install_uam() {
     echo "Starting the reinstallation of threads..."
-    download_file $file_name
-    download_file "entrypoint.sh"
-    run_docker_compose_with_retry "$pbkey" "$file_name"
+    local total_threads=$1
+    local pbkey=$2
+
+    if [[ "$imageName" == "tuanna9414/uam:latest" || "$imageName" == "tuanna9414/uam_u:latest" ]]; then
+        run_docker_with_retry "$total_threads" "$pbkey"
+    elif [[ "$imageName" == "debian:bookworm-slim" ]]; then
+        local file_name=$total_threads-docker-compose.yml
+        download_file $file_name
+        download_file "entrypoint.sh"
+        run_docker_compose_with_retry "$pbkey" "$file_name"
+    else
+        echo -e "${YELLOW}DOCKER IMAGE UNKNOWN!!!${NC}"
+        send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ DOCKER IMAGE UNKNOWN!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0AImage: $imageName"
+        exit 1
+    fi
+    
     echo -e "${GREEN}Installed ${total_threads} threads successfully!${NC}"
 }
 
