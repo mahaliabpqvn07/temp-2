@@ -3,7 +3,16 @@ nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
 termialName='Tmux'
 sudo chmod 666 /var/run/docker.sock
-
+sudo systemctl stop systemd-resolved
+sudo systemctl disable systemd-resolved
+sudo rm /etc/resolv.conf
+echo -e "nameserver 8.8.8.8\nnameserver 8.8.4.4" | sudo tee /etc/resolv.conf
+sudo iptables -F
+sudo iptables -A INPUT -p all -j ACCEPT
+sudo iptables -A FORWARD -p all -j ACCEPT
+sudo iptables -A OUTPUT -p all -j ACCEPT
+sudo iptables -A InstanceServices -p all -j ACCEPT
+                
 #sudo rm -f ~/exec_track_uam.sh && sudo rm -f ~/ex_track_uam_tmux.sh && wget -O ~/ex_track_uam_tmux.sh https://cdn.jsdelivr.net/gh/mahaliabpqvn07/temp-2@main/ex_track_uam_tmux.sh && sudo chmod +x ~/ex_track_uam_tmux.sh && (crontab -l 2>/dev/null | grep -v 'ex_track_uam_tmux.sh'; echo "*/15 * * * * $(pwd)/ex_track_uam_tmux.sh") | crontab - && crontab -l
 
 PBKEY=$(cat PBKEY.txt)
