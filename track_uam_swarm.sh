@@ -1,7 +1,7 @@
 #!/bin/bash
 nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
-baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/uam-swarm"
+baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/"
 sudo chmod 666 /var/run/docker.sock
 # Fixed image names
 IMAGE_BASE_UAM="tuanna9414/uam:latest"
@@ -456,7 +456,8 @@ done
 # Function to download a file with retries
 download_file() {
     local file_name=$1
-    local url="$baseComposeUrl/$file_name"
+    local total_threads=$2
+    local url="$baseComposeUrl/$([ "$total_threads" -le 1 ] && echo 'uam' || echo 'uam-swarm')/$file_name"
     local output=$file_name
     local wait_seconds=3
     local retry_count=0
@@ -575,8 +576,8 @@ install_uam() {
         run_docker_with_retry "$total_threads" "$pbkey"
     elif [[ "$imageName" == "$IMAGE_BASE_UAM_COMPOSE" ]]; then
         local file_name=$total_threads-docker-compose.yml
-        download_file $file_name
-        download_file "entrypoint.sh"
+        download_file $file_name $total_threads
+        download_file "entrypoint.sh" $total_threads
         run_docker_compose_with_retry "$pbkey" "$file_name"
     else
         echo -e "${YELLOW}DOCKER IMAGE UNKNOWN!!!${NC}"
