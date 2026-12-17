@@ -21,7 +21,13 @@ else
     echo "First network interface: $net"
 fi
 
-sudo iptables -t nat -I POSTROUTING -s 172.17.0.1 -j SNAT --to-source $(ip addr show $net | grep "inet " | grep -v 127.0.0.1 | awk 'match($0, /(10\.[0-9]+\.[0-9]+\.[0-9]+)/) {print substr($0,RSTART,RLENGTH)}' | head -n1)
+#ip=$(ip addr show "$net" | awk '/inet / && $2 !~ /^127\./ {split($2,a,"/"); print a[1]; exit}')
+ip=$(ip addr show $net | grep "inet " | grep -v 127.0.0.1 | awk 'match($0, /(10\.[0-9]+\.[0-9]+\.[0-9]+)/) {print substr($0,RSTART,RLENGTH)}' | head -n1)
+
+for subnet in 172.17.0.1 172.18.0.1; do
+    sudo iptables -t nat -I POSTROUTING -s "$subnet" -j SNAT --to-source "$ip"
+done
+
 sudo apt purge ntp -y
 #sudo systemctl start systemd-timesyncd
 #sudo systemctl status systemd-timesyncd >null
