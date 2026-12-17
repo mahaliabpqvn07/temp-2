@@ -3,6 +3,7 @@ nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
 termialName='Tmux'
 sudo chmod 666 /var/run/docker.sock
+docker network prune -f
 
 #sudo rm -f ~/exec_track_uam.sh && sudo rm -f ~/ex_track_uam_tmux.sh && wget -O ~/ex_track_uam_tmux.sh https://cdn.jsdelivr.net/gh/mahaliabpqvn07/temp-2@main/ex_track_uam_tmux.sh && sudo chmod +x ~/ex_track_uam_tmux.sh && (crontab -l 2>/dev/null | grep -v 'ex_track_uam_tmux.sh'; echo "*/15 * * * * $(pwd)/ex_track_uam_tmux.sh") | crontab - && crontab -l
 
@@ -239,7 +240,6 @@ run_tmux_with_retry() {
     local wait_seconds=10
     local retry_count=0
     echo "Starting the reinstallation of threads..."
-    docker network prune -f
     while ! pgrep -f "/opt/uam/uam" > /dev/null && [ "$retry_count" -lt "$max_retries" ]; do
         # Start a new or attach to the existing tmux session
         sudo tmux has-session -t Utopia 2>/dev/null && sudo tmux kill-session -t Utopia
