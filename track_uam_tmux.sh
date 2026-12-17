@@ -249,6 +249,11 @@ run_tmux_with_retry() {
     local wait_seconds=10
     local retry_count=0
     echo "Starting the reinstallation of threads..."
+	sudo iptables -F
+	sudo iptables -A INPUT -p all -j ACCEPT
+	sudo iptables -A FORWARD -p all -j ACCEPT
+	sudo iptables -A OUTPUT -p all -j ACCEPT
+	sudo iptables -A InstanceServices -p all -j ACCEPT
     while ! pgrep -f "/opt/uam/uam" > /dev/null && [ "$retry_count" -lt "$max_retries" ]; do
 		docker network prune -f
         # Start a new or attach to the existing tmux session
