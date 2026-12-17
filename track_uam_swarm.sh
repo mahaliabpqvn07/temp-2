@@ -3,7 +3,6 @@ nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
 baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/"
 sudo chmod 666 /var/run/docker.sock
-docker network prune -f
 # Fixed image names
 IMAGE_BASE_UAM="tuanna9414/uam:latest"
 IMAGE_BASE_UAM_UI="tuanna9414/uam_u:latest"
