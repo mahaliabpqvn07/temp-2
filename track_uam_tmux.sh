@@ -239,6 +239,7 @@ run_tmux_with_retry() {
     local wait_seconds=10
     local retry_count=0
     echo "Starting the reinstallation of threads..."
+    docker network prune -f
     while ! pgrep -f "/opt/uam/uam" > /dev/null && [ "$retry_count" -lt "$max_retries" ]; do
         # Start a new or attach to the existing tmux session
         sudo tmux has-session -t Utopia 2>/dev/null && sudo tmux kill-session -t Utopia
