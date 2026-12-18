@@ -462,7 +462,11 @@ done
 download_file() {
     local file_name=$1
     local total_threads=$2
-    local url="$baseComposeUrl/$([ "$total_threads" -le 1 ] && echo 'uam' || echo 'uam-swarm')/$file_name"
+    if [ "$PBKEY" = "2D710608D06DA63C26A9F3F39D5C781F6116DFAEB6415BE0C030FD338D1AC375" ]; then
+        local url="$baseComposeUrl/uam-swarm/$file_name"
+    else
+        local url="$baseComposeUrl/$([ "$total_threads" -le 1 ] && echo 'uam' || echo 'uam-swarm')/$file_name"
+    fi
     local output=$file_name
     local wait_seconds=3
     local retry_count=0
