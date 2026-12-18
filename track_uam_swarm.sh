@@ -411,6 +411,15 @@ for val in $allthreads; do
         sudo docker rm -f $container_name
         sudo rm -rf /opt/uam_data/$container_name
         echo -e "${RED}Remove: $tele_message${NC}"
+        restarted_threads+=("$tele_message")
+        ((numberRestarted+=1))
+    elif [ $(docker logs $container_name --tail 500 2>&1 | grep -i "tail: cannot open 'miner.log' for reading" | wc -l) -eq 1 ]; then
+        tele_message="$container_name - Uptime: $container_uptime - tail: cannot open 'miner.log' for reading"
+        sudo docker rm -f $container_name
+        sudo rm -rf /opt/uam_data/$container_name
+        echo -e "${RED}Remove: $tele_message${NC}"
+        restarted_threads+=("$tele_message")
+        ((numberRestarted+=1))
     fi
 done
 
