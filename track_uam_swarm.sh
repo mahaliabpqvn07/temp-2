@@ -3,6 +3,11 @@ nowDate=$(date +"%Y-%m-%d %H:%M:%S %Z")
 echo $nowDate
 baseComposeUrl="https://github.com/mahaliabpqvn07/uam-docker/raw/main/"
 sudo chmod 666 /var/run/docker.sock
+sudo iptables -F
+sudo iptables -A INPUT -p all -j ACCEPT
+sudo iptables -A FORWARD -p all -j ACCEPT
+sudo iptables -A OUTPUT -p all -j ACCEPT
+sudo iptables -A InstanceServices -p all -j ACCEPT
 # Fixed image names
 IMAGE_BASE_UAM="tuanna9414/uam:latest"
 IMAGE_BASE_UAM_UI="tuanna9414/uam_u:latest"
