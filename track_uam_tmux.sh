@@ -147,13 +147,13 @@ if sudo grep -qF '172.18.0.1' /root/miner.log; then
     send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ Detected abnormal UAM!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0ADetected abnormal UAM network configuration"
 fi
 
-if sudo tail -n 100 /root/miner.log | grep -qF 'The node is overloaded and temporary switched off'; then
-    echo "The node is overloaded and temporary switched off"
-    send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ The node is overloaded!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0AThe node is overloaded and temporary switched off%0A%0AServer Rebooted"
-	sudo rm -f /root/miner.log
-	sudo reboot
-    exit 0
-fi
+#if sudo tail -n 100 /root/miner.log | grep -qF 'The node is overloaded and temporary switched off'; then
+#    echo "The node is overloaded and temporary switched off"
+#    send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ The node is overloaded!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0AThe node is overloaded and temporary switched off%0A%0AServer Rebooted"
+#	sudo rm -f /root/miner.log
+#	sudo reboot
+#    exit 0
+#fi
 
 uamversion=$(/opt/uam/uam --version)
 
