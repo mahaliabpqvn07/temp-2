@@ -462,6 +462,7 @@ done
 download_file() {
     local file_name=$1
     local total_threads=$2
+    # 2D710608D06DA63C26A9F3F39D5C781F6116DFAEB6415BE0C030FD338D1AC375 -> test docker compose uam swarm
     if [ "$PBKEY" = "2D710608D06DA63C26A9F3F39D5C781F6116DFAEB6415BE0C030FD338D1AC375" ]; then
         local url="$baseComposeUrl/uam-swarm/$file_name"
     else
