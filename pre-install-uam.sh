@@ -28,6 +28,8 @@ for subnet in 172.17.0.1 172.18.0.1; do
     sudo iptables -t nat -I POSTROUTING -s "$subnet" -j SNAT --to-source "$ip"
 done
 
+#sudo iptables -t nat -L POSTROUTING -n -v --line-numbers
+
 sudo apt purge ntp -y
 #sudo systemctl start systemd-timesyncd
 #sudo systemctl status systemd-timesyncd >null
