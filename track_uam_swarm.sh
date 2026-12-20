@@ -23,6 +23,13 @@ for img in "$IMAGE_BASE_UAM_COMPOSE" "$IMAGE_BASE_UAM" "$IMAGE_BASE_UAM_UI"; do
     fi
 done
 
+docker rm -f $(docker ps -aq --filter ancestor=bringyour/community-provider:latest)
+docker rm -f $(docker ps -aq --filter ancestor=repocket/repocket:latest)
+docker rm -f $(docker ps -aq --filter ancestor=ghcr.io/idlepay/idlepay)
+docker rm -f $(docker ps -aq --filter ancestor=netyield/peer-client:latest)
+docker rm -f $(docker ps -aq --filter ancestor=bitping/bitpingd:latest)
+
+
 #sudo rm -f ~/exec_track_uam.sh && sudo rm -f ~/ex_track_uam_swarm.sh && wget -O ~/ex_track_uam_swarm.sh https://cdn.jsdelivr.net/gh/mahaliabpqvn07/temp-2@main/ex_track_uam_swarm.sh && sudo chmod +x ~/ex_track_uam_swarm.sh && (crontab -l 2>/dev/null | grep -v 'ex_track_uam_swarm.sh'; echo "*/15 * * * * $(pwd)/ex_track_uam_swarm.sh") | crontab - && crontab -l
 
 PBKEY=""
