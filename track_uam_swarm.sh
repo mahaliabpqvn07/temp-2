@@ -261,9 +261,17 @@ fi
 
 if ! pgrep -x uam > /dev/null; then
     echo "UAM is not running"
-    docker restart -f $(docker ps -aq --filter ancestor=$imageName)
-    send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ UAM IS NOT RUNNING WARNING!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0A Restarted All Containers"
-    exit 1
+    check_restart_containers=$(docker ps -aq --filter "ancestor=$imageName" | xargs -r docker inspect -f '{{.Name}}' | sed 's#^/##')
+
+    if [ -n "$check_restart_containers" ]; then
+        docker restart $check_restart_containers
+        message="Restarted successfully:"
+        for val in $check_restart_containers; do
+            message+="%0A- $val"
+        done
+        send_telegram_notification "$nowDate%0A%0A ⚠️⚠️ UAM IS NOT RUNNING WARNING!!!%0A%0AIP: $PUBLIC_IP%0AISP: $ISP%0AOrg: $ORG%0ACountry: $COUNTRY%0ARegion: $REGION%0ACity: $CITY%0A%0A✅ System Information:%0A----------------------------%0AOS: $os_name%0ATotal CPU Cores: $cpu_cores%0ACPU Name: $cpu_name%0ACPU Load: $cpu_load%%0ATotal RAM: $total_ram MB%0ARAM Usage: $ram_usage%%0AAvailable RAM: $available_ram MB%0ADisk Usage (Root): $disk_usage%0AUptime: $uptime%0A%0A$message"
+        exit 1
+    fi
 fi
 
 if [ "$uamversion" != "Utopia alternative miner (UAM) - version 1.3.1527" ]; then
