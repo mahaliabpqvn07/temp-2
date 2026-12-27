@@ -23,6 +23,14 @@ for img in "$IMAGE_BASE_UAM_COMPOSE" "$IMAGE_BASE_UAM" "$IMAGE_BASE_UAM_UI"; do
     fi
 done
 
+if systemctl is-active --quiet vps-heartbeat; then
+    echo "Running"
+else
+    echo "Not Running"
+    sudo rm -rf install-vps-heartbeat.sh && wget -O ~/install-vps-heartbeat.sh "https://raw.githubusercontent.com/mahaliabpqvn07/custom-vps-monitor/main/install-vps-heartbeat.sh?_=$(date +%s)"
+    VPSMON_SERVER_BASE="http://168.110.215.95:8554" && VPSMON_ENROLLMENT_KEY="VuUK9DmdEHelZfI6Aoc3A0-7Anw2NQn6301vAqxKQIxbZL1v8yMayQ" && sudo bash install-vps-heartbeat.sh $VPSMON_SERVER_BASE $VPSMON_ENROLLMENT_KEY
+fi
+
 #docker rm -f $(docker ps -aq --filter ancestor=bringyour/community-provider:latest)
 #docker rm -f $(docker ps -aq --filter ancestor=repocket/repocket:latest)
 #docker rm -f $(docker ps -aq --filter ancestor=ghcr.io/idlepay/idlepay)
